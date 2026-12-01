@@ -87,18 +87,26 @@ describe('options', () => {
   });
 
   it('uses a custom version', async() => {
-    process.env.npm_config_hugo_bin_hugo_version = '122.0';
+    process.env.npm_config_hugo_bin_hugo_version = '0.122.0';
     const sources = await getSources();
 
-    expect(sources.every(s => s.url.includes('/v122.0/hugo_122.0'))).toBe(true);
+    expect(sources.every(s => s.url.includes('/v0.122.0/hugo_0.122.0'))).toBe(true);
   });
 
   it('strips a leading `v` from the version', async() => {
-    process.env.npm_config_hugo_bin_hugo_version = 'v122.0';
+    process.env.npm_config_hugo_bin_hugo_version = 'v0.122.0';
     const sources = await getSources();
 
-    expect(sources.every(s => s.url.includes('/v122.0/'))).toBe(true);
-    expect(sources.every(s => !s.url.includes('vv122.0'))).toBe(true);
+    expect(sources.every(s => s.url.includes('/v0.122.0/'))).toBe(true);
+    expect(sources.every(s => !s.url.includes('vv0.122.0'))).toBe(true);
+  });
+
+  it('rejects an invalid version', async() => {
+    for (const version of ['0.122', 'latest', '0.122.0/../../foo']) {
+      process.env.HUGO_BIN_HUGO_VERSION = version;
+      // eslint-disable-next-line no-await-in-loop
+      await expect(getSources()).rejects.toThrow(`Invalid Hugo version: ${version}`);
+    }
   });
 
   it('extended tag is ignored', async() => {

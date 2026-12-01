@@ -139,7 +139,7 @@ Set it to your proxy URL to download the Hugo binary from a different download r
 - Type: `string`
 - Default: the version specified in [package.json](package.json)
 
-You can override the Hugo version here. Please note that if any of the URLs have changed upstream, you might not be able to use
+You can override the Hugo version here. It must be a full version like `0.124.1`, with or without a leading `v`. Please note that if any of the URLs have changed upstream, you might not be able to use
 any version and you will probably need to update to a newer `hugo-bin` version which takes into consideration the new URLs.
 
 ## Supported Hugo versions
