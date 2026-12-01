@@ -6,6 +6,7 @@ import {
   writeFile
 } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
+import { createServer } from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -73,6 +74,34 @@ describe('install', () => {
       expect(code).not.toBe(0);
       expect(stderr).toContain(FAILURE_MESSAGE);
     } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('does not print download repo credentials', async() => {
+    const root = path.join(process.cwd(), 'temp-install-credentials');
+    const server = createServer((request, response) => {
+      response.writeHead(404).end();
+    });
+    await new Promise(resolve => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const { port } = server.address();
+
+    try {
+      const pkgDir = await copyPackage(root);
+      const { code, stderr } = await runInstall(pkgDir, {
+        ...process.env,
+        INIT_CWD: root,
+        NODE_DEBUG: 'hugo-bin',
+        HUGO_BIN_DOWNLOAD_REPO: `http://user:secret@127.0.0.1:${port}`
+      });
+
+      expect(code).not.toBe(0);
+      expect(stderr).toContain(`http://***@127.0.0.1:${port}/gohugoio/hugo/releases/download/`);
+      expect(stderr).not.toContain('secret');
+    } finally {
+      server.close();
       await rm(root, { recursive: true, force: true });
     }
   });
