@@ -1,6 +1,6 @@
 {
   "name": "hugo-bin",
-  "version": "0.168.0",
+  "version": "0.168.1",
   "hugoVersion": "0.170.1",
   "description": "Binary wrapper for Hugo",
   "repository": {
