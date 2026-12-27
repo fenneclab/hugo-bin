@@ -66,6 +66,7 @@
     "test": "npm run lint && vitest run",
     "test:ci": "vitest run --coverage",
     "npm-tag": "node scripts/npm-tag.js",
+    "check-hugo": "node scripts/check-hugo.js",
     "postinstall": "node lib/install.js"
   },
   "allowScripts": {

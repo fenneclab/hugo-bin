@@ -1,0 +1,106 @@
+name: Update Hugo
+
+on:
+  schedule:
+    - cron: "23 */6 * * *" # 00:23, 06:23, 12:23 and 18:23 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  check:
+    name: Check for a new version
+    if: github.repository == 'fenneclab/hugo-bin' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # find the versions to skip
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install npm dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check for the next Hugo release
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # a failing command inside echo "$(...)" wouldn't fail the step
+        run: |
+          # closing a bump PR without merging it skips that version
+          SKIP_BRANCHES="$(gh pr list --state all --limit 100 --json headRefName,isCrossRepository,state --jq '.[] | select(.state != "OPEN" and (.isCrossRepository | not)) | .headRefName')"
+          export SKIP_BRANCHES
+          version="$(npm run --silent check-hugo)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # Don't install or run any dependencies in this job, its token can write
+  pull-request:
+    name: Open a pull request
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the branch and the commit
+      pull-requests: write # open the PR
+
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version"
+            exit 1
+          fi
+
+          branch="hugo/v$VERSION"
+          title="Update Hugo to v$VERSION"
+
+          existing="$(gh pr list --state open --head "$branch" --json isCrossRepository --jq 'map(select(.isCrossRepository | not)) | length')"
+          if [[ "$existing" != 0 ]]; then
+            echo "There's already an open PR for v$VERSION"
+            exit 0
+          fi
+
+          blob="$(git rev-parse HEAD:package.json)"
+          npm pkg set hugoVersion="$VERSION"
+          git diff
+
+          gh api "repos/$GH_REPO/git/refs" --silent \
+            -f ref="refs/heads/$branch" \
+            -f sha="$GITHUB_SHA"
+          gh api -X PUT "repos/$GH_REPO/contents/package.json" --silent \
+            -f branch="$branch" \
+            -f message="$title" \
+            -f sha="$blob" \
+            -f content="$(base64 -w0 package.json)"
+
+          if [[ "$VERSION" == *.0 ]]; then bump="minor"; else bump="patch"; fi
+          gh pr create --base main --head "$branch" --title "$title" --body "https://github.com/gohugoio/hugo/releases/tag/v$VERSION
+
+          To release after merging: \`git pull && npm version $bump && git push --follow-tags\`"
