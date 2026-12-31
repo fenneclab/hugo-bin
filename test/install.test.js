@@ -106,6 +106,36 @@ describe('install', () => {
     }
   });
 
+  it('rejects a tampered archive from the download repo', async() => {
+    const root = path.join(process.cwd(), 'temp-install-tampered');
+    const requests = [];
+    const server = createServer((request, response) => {
+      requests.push(request.url);
+      response.end('tampered');
+    });
+    await new Promise(resolve => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const { port } = server.address();
+
+    try {
+      const pkgDir = await copyPackage(root);
+      const { code, stderr } = await runInstall(pkgDir, {
+        ...process.env,
+        INIT_CWD: root,
+        HUGO_BIN_DOWNLOAD_REPO: `http://127.0.0.1:${port}`
+      });
+
+      expect(code).not.toBe(0);
+      expect(stderr).toContain('Hash mismatch');
+      expect(requests.some(url => url.endsWith('checksums.txt'))).toBe(false);
+      expect(await exists(path.join(pkgDir, 'vendor'))).toBe(false);
+    } finally {
+      server.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('wipes its own vendor dir but not the project one', async() => {
     const root = path.join(process.cwd(), 'temp-install-vendor');
     const projectFile = path.join(root, 'vendor', 'keep.txt');

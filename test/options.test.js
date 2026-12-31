@@ -9,6 +9,7 @@ import {
   it,
   vi
 } from 'vitest';
+import checksums from '../lib/checksums.json' with { type: 'json' };
 import hugoBin from '../lib/index.js';
 import pkg from '../package.json' with { type: 'json' };
 
@@ -19,6 +20,8 @@ vi.mock('@xhmikosr/downloader', async importOriginal => {
 });
 
 const { hugoVersion: HUGO_VERSION } = pkg;
+// not the default one, so its checksums aren't pinned
+const OTHER_VERSION = '0.173.2';
 
 const environmentVariables = [
   'HUGO_BIN_BUILD_TAGS',
@@ -262,16 +265,46 @@ describe('options', () => {
     expect(sources.every(s => s.hash === undefined)).toBe(true);
   });
 
-  it('verify option adds a matching sha256 hash to every source', async() => {
+  it('pinned checksums cover exactly the default version artifacts', async() => {
+    const fileNames = new Set();
+    for (const tags of ['', 'withdeploy']) {
+      process.env.HUGO_BIN_BUILD_TAGS = tags;
+      // eslint-disable-next-line no-await-in-loop
+      for (const { url } of await getSources()) {
+        fileNames.add(url.split('/').pop());
+      }
+    }
+
+    expect(new Set(Object.keys(checksums))).toEqual(fileNames);
+    expect(Object.values(checksums).every(checksum => /^[\da-f]{64}$/.test(checksum))).toBe(true);
+  });
+
+  it('verify uses the pinned checksums for the default version, even with a custom download repo', async() => {
+    process.env.HUGO_BIN_DOWNLOAD_REPO = 'https://example.com';
+    const sources = await getSources({ verify: true });
+
+    expect(sources.length).toBe(TARGETS.length);
+    for (const { url, hash } of sources) {
+      expect(hash).toBe(`sha256:${checksums[url.split('/').pop()]}`);
+    }
+
+    expect(downloader).not.toHaveBeenCalled();
+  });
+
+  it('verify fetches the checksums for any other version', async() => {
+    process.env.HUGO_BIN_HUGO_VERSION = OTHER_VERSION;
     const sources = await getSources({ verify: true });
 
     expect(sources.length).toBe(TARGETS.length);
     for (const source of sources) {
       expect(source.hash).toMatch(/^sha256:[\da-f]{64}$/);
     }
+
+    expect(downloader).toHaveBeenCalledOnce();
   });
 
   it('verify throws when the current platform artifact has no checksum entry', async() => {
+    process.env.HUGO_BIN_HUGO_VERSION = OTHER_VERSION;
     const { other } = await splitByCurrentPlatform();
     stubChecksums(other);
 
@@ -279,6 +312,7 @@ describe('options', () => {
   });
 
   it('verify ignores missing checksum entries for other platforms', async() => {
+    process.env.HUGO_BIN_HUGO_VERSION = OTHER_VERSION;
     const { current } = await splitByCurrentPlatform();
     stubChecksums(current);
 

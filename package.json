@@ -40,6 +40,7 @@
   "files": [
     "bin/cli.js",
     "lib/*.js",
+    "lib/checksums.json",
     "index.js"
   ],
   "engines": {
@@ -67,6 +68,7 @@
     "test": "npm run lint && vitest run",
     "test:ci": "vitest run --coverage",
     "npm-tag": "node scripts/npm-tag.js",
+    "update-hugo": "node scripts/update-hugo.js",
     "postinstall": "node lib/install.js"
   },
   "allowScripts": {
