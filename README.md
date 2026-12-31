@@ -5,6 +5,7 @@
 - hugo-bin supports the [withdeploy Hugo version](https://github.com/gohugoio/hugo/releases/tag/v0.137.0)
 - hugo-bin supports the [Extended Hugo version](https://github.com/gohugoio/hugo/releases/tag/v0.43) for Hugo versions before 0.170.0
 - For usage within corporate networks or behind corporate proxies, the download repository can be overwritten
+- hugo-bin verifies downloads against Hugo's checksums, see [Checksums](#checksums)
 
 See [Installation options](#installation-options) for more details.
 
@@ -141,6 +142,12 @@ Set it to your proxy URL to download the Hugo binary from a different download r
 
 You can override the Hugo version here. It must be a full version like `0.124.1`, with or without a leading `v`. Please note that if any of the URLs have changed upstream, you might not be able to use
 any version and you will probably need to update to a newer `hugo-bin` version which takes into consideration the new URLs.
+
+### Checksums
+
+The checksums for the default Hugo version are shipped with hugo-bin, so the download is verified no matter which `downloadRepo` it comes from.
+
+If you set another Hugo version, its `checksums.txt` is fetched from the same `downloadRepo` as the archive. This catches corrupted downloads, but not a compromised `downloadRepo`. If you use a mirror, it needs to have `checksums.txt` too.
 
 ## Supported Hugo versions
 

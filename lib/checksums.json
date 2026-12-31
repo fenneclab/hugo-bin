@@ -1,0 +1,17 @@
+{
+  "hugo_0.174.0_darwin-universal.pkg": "9f8f04029d30596d1e19be57725083de20b1b8ad33fffe7e4bd451f9eabfb541",
+  "hugo_0.174.0_dragonfly-amd64.tar.gz": "73ad109820fba13151c23019bee03ec2a1c6e5a902c870f3775bbc82200c6bf2",
+  "hugo_0.174.0_freebsd-amd64.tar.gz": "f9d0bd1e6e91efd513cd10a9bea52a04dac163e921e9b5e3f5147f13174c1d64",
+  "hugo_0.174.0_linux-amd64.tar.gz": "c3367adda12042c316a01adcb5da05ad2bc1780bc8d0edb75ee825123e66146d",
+  "hugo_0.174.0_linux-arm.tar.gz": "269644903cba82bcea14917706cb8fbb580eb251eebc38288af8eaed626e78fc",
+  "hugo_0.174.0_linux-arm64.tar.gz": "73f768677d129de3e6409782d68126cc747f77ed9c4814eb3ab5dd8d499492ea",
+  "hugo_0.174.0_netbsd-amd64.tar.gz": "38b0dd6d684912c7d3e83b051a93c81af7bbcc590293f0be352acb1521af4cdb",
+  "hugo_0.174.0_openbsd-amd64.tar.gz": "980c426edff633e72a1841f89e50fa1dba448ba80ce3d2e1a89ab1d2ad095fe4",
+  "hugo_0.174.0_solaris-amd64.tar.gz": "74b8096926d0f15cf6d0609addac3b3c535ce5d8adb79c0179c2f37ccc337cf2",
+  "hugo_0.174.0_windows-amd64.zip": "caada25233ec41c7638f8359d67b2b419f57893752975dedfc3753f4dbaaf9ed",
+  "hugo_0.174.0_windows-arm64.zip": "a889bc64e2d860978904c75938b42dc4152e61dc9fb82f89afa6f7d8afe9ca86",
+  "hugo_withdeploy_0.174.0_darwin-universal.pkg": "7955f48184d6e3dbe149e885e78c954924b19a596765cd92089905e5aee8f484",
+  "hugo_withdeploy_0.174.0_linux-amd64.tar.gz": "e54eeacdc2f298a24f08cad816b4524ca333bcf97fa551e66ce8bcb74b941e38",
+  "hugo_withdeploy_0.174.0_linux-arm64.tar.gz": "a08624a0e64a2c60fcfa8e4b4fb4c172c101e7298278d11da93e770209a6074d",
+  "hugo_withdeploy_0.174.0_windows-amd64.zip": "b130a19ec919a0bf0261a3ec25d9c95d2606413870b9e6272d3abe1f3a3b2723"
+}

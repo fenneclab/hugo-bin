@@ -44,6 +44,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Check pinned Hugo checksums
+        run: npm run update-hugo -- --check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   test:
     name: Node ${{ matrix.node }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
